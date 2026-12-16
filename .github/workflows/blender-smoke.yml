@@ -1,6 +1,11 @@
 name: Blender smoke render
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-smoke.yml"
   workflow_dispatch:
 
 permissions:
@@ -9,7 +14,7 @@ permissions:
 jobs:
   smoke-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,14 +26,16 @@ jobs:
         run: |
           blender --version
           ffmpeg -version
-      - name: Render a single-frame smoke test
+      - name: Render stylized character preview
         run: |
           mkdir -p output
-          blender -b --factory-startup --python-expr "import bpy; s=bpy.context.scene; s.render.resolution_x=360; s.render.resolution_y=640; s.render.resolution_percentage=100; s.render.image_settings.file_format='PNG'; s.render.filepath='//output/smoke.png'; bpy.ops.render.render(write_still=True)"
+          blender -b --factory-startup --python blender/scene_test.py
+          test -s output/character-preview.png
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 output/character-preview.png || true
       - name: Upload render
         uses: actions/upload-artifact@v4
         with:
-          name: blender-smoke-render
-          path: output/smoke.png
+          name: character-preview
+          path: output/character-preview.png
           if-no-files-found: error
           retention-days: 7
