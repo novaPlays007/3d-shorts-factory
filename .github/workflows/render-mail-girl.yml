@@ -25,11 +25,15 @@ jobs:
           sudo apt-get install -y blender ffmpeg libegl1 libgl1
           blender --version
           ffmpeg -version
-      - name: Set up Python and free local voice/subtitle models
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up free local voice/subtitle models
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install numpy scipy kokoro-onnx faster-whisper
-          python3 tools/audio_pipeline.py
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy kokoro-onnx faster-whisper av==14.4.0
+          python tools/audio_pipeline.py
       - name: Render five Tall Tale 3D story scenes
         run: |
           mkdir -p output/clips
