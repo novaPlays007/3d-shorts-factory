@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "three-d-shorts-factory"
+version = "0.1.0"
+description = "Procedural pipeline for original cinematic vertical shorts"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10.0,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
