@@ -1,0 +1,50 @@
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run tests
+        run: pytest -q
+
+  toolchain-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verify FFmpeg
+        run: |
+          ffmpeg -version
+          ffprobe -version
+      - name: Report Blender availability
+        run: |
+          if command -v blender >/dev/null 2>&1; then
+            blender --version
+          else
+            echo "Blender is not installed in this lightweight toolchain check."
+            echo "The Blender render job will pin and install its own version separately."
+          fi
