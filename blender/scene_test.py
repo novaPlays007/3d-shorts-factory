@@ -5,6 +5,7 @@ Run with:
 """
 import bpy
 import math
+import os
 from mathutils import Vector
 
 # Reset to a clean scene.
@@ -19,7 +20,8 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.film_transparent = False
 scene.render.image_settings.color_mode = "RGBA"
-scene.render.filepath = "//output/character-preview.png"
+os.makedirs("output", exist_ok=True)
+scene.render.filepath = os.path.abspath(os.path.join("output", "character-preview.png"))
 
 # Color management.
 scene.view_settings.view_transform = "AgX"
