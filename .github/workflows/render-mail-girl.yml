@@ -28,11 +28,11 @@ jobs:
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - name: Set up free local voice/subtitle models
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy scipy kokoro-onnx faster-whisper av==14.4.0
+          python -m pip install numpy scipy kokoro-onnx faster-whisper av==12.3.0
           python tools/audio_pipeline.py
       - name: Render five Tall Tale 3D story scenes
         run: |
