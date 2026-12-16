@@ -13,7 +13,15 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+# Pick an engine supported by the installed Blender build. Ubuntu's packaged
+# Blender may expose the legacy EEVEE identifier rather than EEVEE Next.
+engine_ids = {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+for engine_id in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "BLENDER_WORKBENCH", "CYCLES"):
+    if engine_id in engine_ids:
+        scene.render.engine = engine_id
+        break
+else:
+    raise RuntimeError(f"No supported render engine found: {sorted(engine_ids)}")
 scene.render.resolution_x = 360
 scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
